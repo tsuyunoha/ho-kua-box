@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace MediaLibraryViewer
+namespace HoKuaBox
 {
     /// <summary>接手合併前的兩個程式（漫畫閱讀器、影片庫）的資料。只複製，不會更動或刪除舊程式的檔案。</summary>
     static class OldApps
@@ -31,7 +31,7 @@ namespace MediaLibraryViewer
                     CopyFiles(Path.Combine(user, name), Path.Combine(dataDir, "UserData", name));
                 if (app == Video) CopyFiles(Path.Combine(old, "my-covers"), Path.Combine(dataDir, "UserData", "covers"));
                 CopyFile(Path.Combine(user, "window.json"), Path.Combine(dataDir, "UserData", "window.json"));
-                thumbs.Add(new KeyValuePair<string, string>(Path.Combine(old, app == Video ? "covers" : "thumbs"), Path.Combine(dataDir, "thumbs")));
+                thumbs.Add(new KeyValuePair<string, string>(Path.Combine(old, app == Video ? "covers" : "thumbs"), Path.Combine(Api.CacheDir(dataDir), "thumbs")));
             }
             if (all.Count == 0) return false;
 

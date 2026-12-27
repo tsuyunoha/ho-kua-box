@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 using System.Web.Script.Serialization;
 
-namespace MediaLibraryViewer
+namespace HoKuaBox
 {
     public static class Json
     {
@@ -18,8 +18,8 @@ namespace MediaLibraryViewer
     public sealed class Store
     {
         public static readonly string[] Names = { "settings", "tags", "history", "durations", "resolutions", "folderCovers" };
-        const string App = "media-library-viewer";
-        static readonly string[] Readable = { App, "comic-library-viewer", "video-library-viewer" };
+        const string App = "ho-kua-box";
+        static readonly string[] Readable = { App, "media-library-viewer", "comic-library-viewer", "video-library-viewer" };
         const int KeepBackups = 10;
         readonly string folder;
 
@@ -68,7 +68,7 @@ namespace MediaLibraryViewer
             try { all = Json.Read(File.ReadAllText(file, Encoding.UTF8)); }
             catch (ArgumentException) { }
             catch (InvalidOperationException) { }
-            if (all == null || !all.TryGetValue("app", out var app) || Array.IndexOf(Readable, app as string) < 0) throw new InvalidDataException("這不是媒體庫的備份檔");
+            if (all == null || !all.TryGetValue("app", out var app) || Array.IndexOf(Readable, app as string) < 0) throw new InvalidDataException("這不是好看櫃的備份檔");
             return all;
         }
 

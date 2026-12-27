@@ -123,6 +123,20 @@ const settings = (() => {
   };
   $('#open-data').onclick = () => host.call('openUserData').catch(e => toast(e.message));
 
+  // ---------- 更新 ----------
+  $('#update').onclick = async () => {
+    const button = $('#update');
+    button.disabled = true;
+    try {
+      const found = await host.call('checkUpdate');
+      if (!found) return toast(tr('已經是最新版'));
+      if (!await organize.ask(tr('有新版 {0}', found), tr('現在是 {0}。更新後會自動重新打開，標籤、紀錄和設定都會保留。', version), tr('更新'))) return;
+      toast(tr('正在下載新版… {0}%', 0));
+      await host.call('installUpdate');
+    } catch (e) { toast(tr('無法更新：') + e.message); } finally { button.disabled = false; }
+  };
+  host.on('update', ({ value }) => toast(tr('正在下載新版… {0}%', Math.floor(value * 100))));
+
   // 匯入是合併：現在的標籤和紀錄都會留著
   async function merge(saved) {
     const list = x => (Array.isArray(x) ? x.filter(r => r && typeof r.root === 'string' && typeof r.path === 'string') : []);

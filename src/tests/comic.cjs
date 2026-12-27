@@ -84,7 +84,7 @@ const startHost = () => new Promise(ready => {
        i.every(x => x.naturalWidth > 0)));
     await shot('1-library');
   });
-  await step('縮圖有存檔', async () => until('縮圖', () => fs.readdirSync(path.join(dataDir, 'thumbs'), { recursive: true }).filter(f => f.endsWith('.jpg')).length >= 4));
+  await step('縮圖有存檔', async () => until('縮圖', () => fs.readdirSync(path.join(dataDir, 'UserData/cache/thumbs'), { recursive: true }).filter(f => f.endsWith('.jpg')).length >= 4));
   await step('資料夾、自然排序', async () => {
     await open('星海列車');
     assert.deepEqual(await names(), ['第1話', '第2話', '第10話']);
@@ -556,7 +556,7 @@ const startHost = () => new Promise(ready => {
   await step('四種語言', async () => {
     const pick = async id => { await page.click('#settings-button'); await page.click(`[data-lang=${id}]`); };
     const han = /[\u4e00-\u9fff]/;
-    for (const [id, title] of [['en', 'Library'], ['ja', 'ライブラリ'], ['ko', '라이브러리']]) {
+    for (const [id, title] of [['en', 'Ho-Kua-Box'], ['ja', 'Ho-Kua-Box'], ['ko', 'Ho-Kua-Box']]) {
       await pick(id); assert.equal(await page.title(), title); await sleep(150); await shot('28-' + id);
       if (id !== 'ja') { // 畫面上不能還有中文（漫畫名稱、標籤、字型和語言名稱除外）
         const left = await page.evaluate(() => { const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -582,7 +582,7 @@ const startHost = () => new Promise(ready => {
     await button('#import'); await until('匯入', async () => (await toastText()).startsWith('匯入完成'));
     assert.deepEqual((await tagsOf('花與劍')).sort(), ['奇幻冒險', '後來加的'].sort());
     const files = fs.readdirSync(path.join(dataDir, 'UserData/backups')); assert(files.some(f => f.startsWith('daily-')) && files.some(f => f.startsWith('before-import-')), files.join());
-    fs.writeFileSync(path.join(tmp, 'backup.json'), '[1]'); await button('#import'); await until('不是備份', async () => (await toastText()).includes('這不是媒體庫的備份檔'));
+    fs.writeFileSync(path.join(tmp, 'backup.json'), '[1]'); await button('#import'); await until('不是備份', async () => (await toastText()).includes('這不是好看櫃的備份檔'));
     fs.writeFileSync(path.join(tmp, 'backup.json'), JSON.stringify(saved)); await page.keyboard.press('Escape');
   });
   await step('漫畫庫換了位置：標籤和紀錄可以接回來', async () => {

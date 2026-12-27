@@ -11,3 +11,5 @@ __pycache__/
 node_modules/
 # 個人資料（標籤、觀看紀錄、設定、封面）
 UserData/
+# 更新時的暫存檔
+.update/

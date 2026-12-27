@@ -5,7 +5,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace MediaLibraryViewer
+namespace HoKuaBox
 {
     /// <summary>移動、改名、刪除影片和資料夾。絕不覆蓋既有檔案；有問題的項目跳過並說明原因，其他照常處理。</summary>
     public sealed class FileMover

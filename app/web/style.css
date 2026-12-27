@@ -164,6 +164,7 @@ button:disabled { opacity: .35; cursor: default; }
 #settings p { margin: 8px 0 0; font-size: .75rem; color: var(--dim); }
 #settings .line button { flex: 1; padding: 5px 6px; }
 #settings footer { grid-column: 1 / -1; padding: 0 4px; display: flex; justify-content: space-between; align-items: center; font-size: .75rem; color: var(--dim); }
+#settings footer div { display: flex; align-items: center; gap: .8em; }
 #help-tip { position: fixed; z-index: 15; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: 0 12px 40px rgb(0 0 0 / .5); pointer-events: none; font-size: .8125rem; }
 .keys { border-collapse: collapse; }
 #help-tip { columns: 3; column-gap: 28px; width: max-content; max-width: 94vw; }

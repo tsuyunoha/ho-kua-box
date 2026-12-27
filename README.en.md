@@ -2,7 +2,7 @@
 
 [繁體中文](README.md) | [English](README.en.md)
 
-Keep the comics and videos on your computer in one library with covers, search and tags. The app tells comics and videos apart by itself. No browser and no internet connection needed.
+Keep the comics and videos on your computer in one library with covers, search and tags. The app tells comics and videos apart by itself. No browser needed, and no internet connection either (the app only contacts GitHub when you press "Check for updates").
 
 ## Demo
 
@@ -21,15 +21,19 @@ Keep the comics and videos on your computer in one library with covers, search a
 
 ## Download
 
-[Download Ho-Kua-Box](https://github.com/tsuyunoha/ho-kua-box/releases/download/v2.9.0/ho-kua-box-windows-x64.zip)
+[Download Ho-Kua-Box](https://github.com/tsuyunoha/ho-kua-box/releases/latest/download/ho-kua-box-windows-x64.zip)
 
 ## Installation
 
 1. Download and extract the ZIP file.
 2. Open the `ho-kua-box` folder.
-3. Run `ho-kua-box.exe`.
+3. Run `HoKuaBox.exe`.
 
-The `app` folder holds the components the program needs; keep it next to the exe. To update, replace the old folder with the new one. Tags, history and covers are kept.
+The `app` folder holds the components the program needs; keep it next to the exe. Tags, history, settings and covers are kept in the `UserData` folder beside it.
+
+**Updating**: press "Check for updates" in ⚙. The app downloads the new version, swaps the files and reopens. To update by hand, close the app and copy the new files over the old folder. **Don't delete the old folder first**: its `UserData` holds your tags and history.
+
+**Updating from 2.x**: on the first start, your tags, history, settings and covers are moved from drive C into `UserData`.
 
 **Coming from Comic Library Viewer or Video Library Viewer:** their tags, history, settings and covers are copied on first start. The old apps and their data are not changed.
 
@@ -98,7 +102,7 @@ F11 is full screen and Esc goes back. While reading, move the mouse to the top t
 
 **Data and backup**
 
-- Tags, history, settings and covers you chose are kept in `%LOCALAPPDATA%\media-library-viewer\UserData`, separate from the app. "Open folder" in ⚙ opens this place.
+- Tags, history, settings and covers you chose are kept in `UserData` inside the app folder, so move it together with the app. Its `cache` folder is generated and safe to delete. If the app folder is read-only (such as Program Files), `%LOCALAPPDATA%\ho-kua-box\UserData` is used instead. "Open folder" in ⚙ opens this place.
 - A backup (without covers) is made in `backups` the first time you open the app each day. The latest 10 are kept.
 - Export saves everything except the comics and videos to one file. Import merges it with your current tags, and also accepts backups from the two older apps.
 - If the whole library moved, add it again and the app offers to link the tags.

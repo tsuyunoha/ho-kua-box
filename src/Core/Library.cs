@@ -8,7 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 
-namespace MediaLibraryViewer
+namespace HoKuaBox
 {
     /// <summary>一個媒體庫資料夾：掃描、監看變動、產生目錄樹。這裡只讀取，移動和刪除在 FileMover。</summary>
     public sealed class Library : IDisposable

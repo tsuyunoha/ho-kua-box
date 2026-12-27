@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace MediaLibraryViewer
+namespace HoKuaBox
 {
     /// <summary>
     /// 全螢幕。拿掉外框和改變大小在同一步完成，不經過「還原」「最大化」，Windows 才不會播放好幾段動畫。

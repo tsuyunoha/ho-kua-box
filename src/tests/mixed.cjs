@@ -123,7 +123,7 @@ const get = (url, headers = {}) => new Promise((resolve, reject) => http.get(url
     await toast('接過來了'); await has('影集');
     assert.deepEqual(await tagsOf('雨天咖啡館'), ['療癒']); assert.deepEqual(await tagsOf('京都散步'), ['療癒', '風景']); assert.deepEqual((await tagsOf('特典')).sort(), ['收藏', '花絮'].sort());
     const s = read('settings'); assert.deepEqual([s.theme, s.card, s.videoCard, s.videoColumns, s.columns, s.volume], ['sea', 225, 330, 2, undefined, 0.4]); assert.deepEqual(s.roots, [lib, lib2]);
-    assert(fs.existsSync(path.join(dataDir, 'UserData/covers', kyoto + '.jpg'))); await until('做好的封面', () => fs.existsSync(path.join(dataDir, 'thumbs', id, code('沒有聲音.mp4') + '.jpg')));
+    assert(fs.existsSync(path.join(dataDir, 'UserData/covers', kyoto + '.jpg'))); await until('做好的封面', () => fs.existsSync(path.join(dataDir, 'UserData/cache/thumbs', id, code('沒有聲音.mp4') + '.jpg')));
     assert.match(await card('影集').locator('img').getAttribute('data-key'), new RegExp(code('影集/第2集.mp4'))); assert.equal(await card('京都散步').locator('.badge[data-key]').textContent(), '1:30');
     await history(); assert.deepEqual(await names(), ['京都散步', '山丘上的貓', '第1集'], '依時間排序'); await shot('m2-history'); await open('山丘上的貓'); await reading('山丘上的貓'); assert.equal(await page.$eval('#r-page', x => x.value), '2'); await page.keyboard.press('Escape'); await back();
     assert.equal(snapshot(), before);
@@ -208,6 +208,11 @@ const get = (url, headers = {}) => new Promise((resolve, reject) => http.get(url
     for (const id of ['#set-card', '#set-video-card']) { const [min, max] = await page.$eval(id, i => [+i.min, +i.max]); assert.equal((min + max) / 2, id === '#set-card' ? 250 : 300, '100% 在正中間'); }
     await page.fill('#set-card', '300'); assert.equal(await page.$eval('#grid .card', c => Math.round(c.getBoundingClientRect().width)), 300); await page.keyboard.press('Escape');
     await open('影集'); assert.equal(await page.$eval('#grid .card', c => Math.round(c.getBoundingClientRect().width)), 330); await back();
+  });
+  await step('更新按鈕：先詢問再下載，已經是最新版時說明', async () => {
+    const ask = () => page.isVisible('#ask-dialog'); await page.click('#settings-button'); await shot('m9-update'); await page.click('#update'); await until('詢問', ask);
+    assert.match(await page.textContent('#ask-dialog h3'), /有新版 9\.9\.9/); await page.click('#ask-dialog button[value=ok]'); await toast('正在下載新版… 42%');
+    fs.writeFileSync(path.join(tmp, 'newest'), ''); if (!await page.isVisible('#settings')) await page.click('#settings-button'); await page.click('#update'); await toast('已經是最新版'); assert(!await ask()); await page.keyboard.press('Escape');
   });
   await step('舊程式的備份檔也能匯入', async () => {
     const backup = path.join(tmp, 'backup.json'), button = async s => { if (!await page.isVisible('#settings')) await page.click('#settings-button'); await page.click(s); };

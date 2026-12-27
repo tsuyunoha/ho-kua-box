@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace MediaLibraryViewer
+namespace HoKuaBox
 {
     /// <summary>畫面（web 資料夾）和程式之間的溝通。除了 IsSlow 的方法，都在同一個執行緒呼叫。</summary>
     public sealed class Api : IDisposable
@@ -94,6 +94,8 @@ namespace MediaLibraryViewer
 
         /// <summary>值得備份的資料：設定、標籤、觀看紀錄、使用者自己選的封面。其他（自動封面等）都可以重新產生。</summary>
         public static string UserData(string dataDir) => Path.Combine(dataDir, "UserData");
+        /// <summary>自動封面、掃描結果、WebView2 的資料。刪掉也會重新產生。</summary>
+        public static string CacheDir(string dataDir) => Path.Combine(UserData(dataDir), "cache");
 
         // ---------- 備份 ----------
 
@@ -168,7 +170,7 @@ namespace MediaLibraryViewer
 
         /// <summary>可能要花一段時間，不能擋住畫面的方法。</summary>
         public static bool IsSlow(string method) => method == "move" || method == "delete" || method == "rename"
-            || method == "keyframes" || method == "resolutions";
+            || method == "keyframes" || method == "resolutions" || method == "checkUpdate" || method == "installUpdate";
 
         /// <summary>加入只有視窗程式才能做的功能，例如選擇資料夾、全螢幕。</summary>
         public void Add(string name, Func<Dictionary<string, object>, object> method) => methods[name] = method;
@@ -206,7 +208,7 @@ namespace MediaLibraryViewer
             if (library == null || !string.Equals(library.Root, Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase))
             {
                 library?.Dispose();
-                library = new Library(root, Path.Combine(dataDir, "cache"), OnChanged) { Progress = OnProgress };
+                library = new Library(root, Path.Combine(CacheDir(dataDir), "library"), OnChanged) { Progress = OnProgress };
                 library.Start();
             }
             return Describe(library);
@@ -297,7 +299,7 @@ namespace MediaLibraryViewer
         }
 
         // 自動封面可以隨時重做，用不到就清掉；使用者選的封面放在 UserData，不會自動刪除
-        string AutoCover(string key) => Path.Combine(dataDir, "thumbs", key.Replace('/', Path.DirectorySeparatorChar) + ".jpg");
+        string AutoCover(string key) => Path.Combine(CacheDir(dataDir), "thumbs", key.Replace('/', Path.DirectorySeparatorChar) + ".jpg");
         /// <summary>閒置時已經做過的封面。每個只試一次，兩個視窗也不會同時做同一個。</summary>
         static readonly HashSet<string> claimed = new HashSet<string>();
         bool HasCover(string key) => !Thumb.IsMatch(key) || File.Exists(AutoCover(key)) || File.Exists(CustomCover(key.Substring(17)));
@@ -328,7 +330,7 @@ namespace MediaLibraryViewer
         {
             try
             {
-                var folder = Path.Combine(dataDir, "thumbs", source.Id);
+                var folder = Path.Combine(CacheDir(dataDir), "thumbs", source.Id);
                 if (!Directory.Exists(folder) || source.Tree == null) return;
                 var used = new HashSet<string>();
                 Collect(source.Tree, used);

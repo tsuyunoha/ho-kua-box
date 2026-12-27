@@ -8,7 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 
-namespace MediaLibraryViewer
+namespace HoKuaBox
 {
     /// <summary>
     /// 把畫面、圖片和影片交給視窗顯示。只在這台電腦內部（127.0.0.1）開放，網址帶有每次啟動都不同的亂數，其他電腦連不到，其他程式也猜不到。

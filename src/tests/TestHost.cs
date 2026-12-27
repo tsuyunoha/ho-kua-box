@@ -2,7 +2,7 @@
 using System;
 using System.IO;
 using System.Text;
-using MediaLibraryViewer;
+using HoKuaBox;
 
 static class TestHost
 {
@@ -25,6 +25,9 @@ static class TestHost
         api.Add("importBackup", _ => api.Import(backup));
         api.Add("importFont", _ => api.ImportFont(Path.Combine(args[0], "..", "font.ttf")));
         api.Add("background", _ => null);
+        // 假裝 GitHub 上有新版
+        api.Add("checkUpdate", _ => File.Exists(Path.Combine(args[0], "..", "newest")) ? null : "9.9.9");
+        api.Add("installUpdate", _ => { send("{\"event\":\"update\",\"value\":0.42}"); return null; });
         // 放了 system.jpg 時，假裝 Windows 有縮圖
         var thumbnail = Path.Combine(args[0], "..", "system.jpg");
         Func<Api, Func<System.Collections.Generic.Dictionary<string, object>, object>> systemCover = target => a =>

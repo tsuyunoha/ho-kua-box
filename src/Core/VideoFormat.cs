@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace MediaLibraryViewer
+namespace HoKuaBox
 {
     /// <summary>直接讀 MP4、MOV、MKV、WebM 開頭的資料，不用解碼影片：影像格式、畫質，以及可以馬上跳過去的時間。</summary>
     public sealed class VideoFormat

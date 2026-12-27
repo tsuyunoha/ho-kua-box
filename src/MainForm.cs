@@ -9,7 +9,7 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-namespace MediaLibraryViewer
+namespace HoKuaBox
 {
     /// <summary>主視窗。畫面用 Windows 內建的 WebView2 顯示，檔案由這個程式讀取，不需要瀏覽器授權。</summary>
     sealed class MainForm : Form
@@ -41,7 +41,7 @@ namespace MediaLibraryViewer
         {
             if (environment != null) return environment;
             CoreWebView2Environment.SetLoaderDllFolderPath(Program.AppDir);
-            return environment = CoreWebView2Environment.CreateAsync(null, Path.Combine(Program.DataDir, "webview"),
+            return environment = CoreWebView2Environment.CreateAsync(null, Path.Combine(Api.CacheDir(Program.DataDir), "webview"),
                 new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required"));
         }
 
@@ -90,6 +90,14 @@ namespace MediaLibraryViewer
             {
                 var chrome = Native.ChromePath() ?? throw new FileNotFoundException("找不到 Chrome");
                 using (Process.Start(chrome, "\"" + new Uri(Api.VideoFile(a)).AbsoluteUri + "\"")) return null;
+            });
+            api.Add("checkUpdate", _ => Updater.Check(Program.Version));
+            api.Add("installUpdate", _ =>
+            {
+                Updater.Install(AppDomain.CurrentDomain.BaseDirectory, Program.Version,
+                    value => Push(Json.Write(new Dictionary<string, object> { ["event"] = "update", ["value"] = value })));
+                BeginInvoke(new Action(Program.Restart));
+                return null;
             });
             api.Add("reveal", a => { using (Process.Start("explorer.exe", "/select,\"" + Api.ItemPath(a) + "\"")) return null; });
             api.SystemResolution = Native.VideoResolution;

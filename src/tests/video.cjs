@@ -151,7 +151,7 @@ const get = (url, headers = {}) => new Promise((resolve, reject) => http.get(url
   await step('閒置時在背景做好還沒看到的封面，操作時先停下來', async () => {
     fs.mkdirSync(path.join(lib, '背景')); for (const n of ['一', '二', '三']) fs.writeFileSync(path.join(lib, '背景', n + '.mp4'), Buffer.concat([fs.readFileSync(path.join(lib, '影集', '第1集.mp4')), Buffer.from(n.repeat(n.charCodeAt(0) % 97))]));
     const busy = setInterval(() => page.mouse.move(600 + Math.random() * 9, 700).catch(() => {}), 200); await has('背景'); const keys = await until('掃描', () => page.evaluate(() => { const k = library.videos().filter(n => n.p.startsWith('背景/')).map(n => n.t); return k.length === 3 && k; }));
-    const made = () => keys.filter(k => fs.existsSync(path.join(dataDir, 'thumbs', k + '.jpg'))).length;
+    const made = () => keys.filter(k => fs.existsSync(path.join(dataDir, 'UserData/cache/thumbs', k + '.jpg'))).length;
     await sleep(3500); clearInterval(busy);
     assert(made() <= 1, '一直在操作時不做：' + made()); // 資料夾自己的封面會先做
     const gap = page.evaluate(async () => { let most = 0, last = performance.now(); const end = last + 6000; while (last < end) { await new Promise(requestAnimationFrame); const now = performance.now(); most = Math.max(most, now - last); last = now; } return Math.round(most); });

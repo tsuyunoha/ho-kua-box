@@ -2,17 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace MediaLibraryViewer
+namespace HoKuaBox
 {
     static class Program
     {
         public static string Version => Application.ProductVersion;
-        public static string DataDir => Path.Combine(
+        /// <summary>裡面的 UserData 放所有資料。平常就是程式自己的資料夾；不能寫入時才放到 LocalAppData。</summary>
+        public static string DataDir { get; private set; }
+        static readonly string OldDataDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "media-library-viewer");
 
         /// <summary>畫面出現之前先看一下使用者的設定。第一次使用或讀不到時是空的。</summary>
@@ -21,10 +24,9 @@ namespace MediaLibraryViewer
             exists = false;
             try
             {
-                foreach (var folder in new[] { Api.UserData(DataDir) })
+                var file = Path.Combine(Api.UserData(DataDir ?? OldDataDir), "settings.json");
+                if (File.Exists(file))
                 {
-                    var file = Path.Combine(folder, "settings.json");
-                    if (!File.Exists(file)) continue;
                     exists = true;
                     return Json.Read(File.ReadAllText(file));
                 }
@@ -37,13 +39,13 @@ namespace MediaLibraryViewer
         public static readonly string AppDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "app");
 
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
             // 設定檔也在 app 裡，必須在使用任何視窗功能之前指定
-            AppDomain.CurrentDomain.SetData("APP_CONFIG_FILE", Path.Combine(AppDir, "ho-kua-box.exe.config"));
+            AppDomain.CurrentDomain.SetData("APP_CONFIG_FILE", Path.Combine(AppDir, "HoKuaBox.exe.config"));
             AppDomain.CurrentDomain.AssemblyResolve += LoadComponent;
             Native.UseSharpText();
-            Run();
+            Run(Array.IndexOf(args, Updater.Restarted) >= 0);
         }
 
         static readonly Dictionary<string, Assembly> loaded = new Dictionary<string, Assembly>();
@@ -63,7 +65,7 @@ namespace MediaLibraryViewer
 
         // 和 Main 分開，這樣開始執行時才會去找 WebView2 元件
         [MethodImpl(MethodImplOptions.NoInlining)]
-        static void Run()
+        static void Run(bool updated)
         {
             if (!File.Exists(Path.Combine(AppDir, "web", "index.html")))
             {
@@ -75,10 +77,27 @@ namespace MediaLibraryViewer
             Application.SetCompatibleTextRenderingDefault(false);
             Application.ThreadException += (s, e) => ShowError(e.Exception);
 
-            using (var mutex = new Mutex(true, "media-library-viewer-single-instance", out var first))
+            using (var mutex = new Mutex(true, "ho-kua-box-single-instance", out var first))
             {
+                // 更新後重新打開時，等舊的那一個完全結束
+                if (!first && updated)
+                    try { first = mutex.WaitOne(20000); }
+                    catch (AbandonedMutexException) { first = true; }
                 if (!first) { ActivateExisting(); return; }
-                try { Open(new MainForm()); Application.Run(windows); }
+                if (Directory.Exists(Api.UserData(OldDataDir)) && Mutex.TryOpenExisting("media-library-viewer-single-instance", out var old))
+                {
+                    old.Dispose();
+                    MessageBox.Show(Messages.OldVersionOpen, "Ho-Kua-Box", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                try
+                {
+                    DataDir = DataFolder.Prepare(AppDomain.CurrentDomain.BaseDirectory, OldDataDir,
+                        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ho-kua-box"));
+                    Updater.Clean(AppDomain.CurrentDomain.BaseDirectory);
+                    Open(new MainForm());
+                    Application.Run(windows);
+                }
                 catch (Exception e) { ShowError(e); }
                 GC.KeepAlive(mutex);
             }
@@ -91,8 +110,15 @@ namespace MediaLibraryViewer
         public static void Open(Form window)
         {
             count++;
-            window.FormClosed += (s, e) => { if (--count == 0) windows.ExitThread(); };
+            window.FormClosed += (s, e) => { if (--count > 0) return; Updater.Stop = true; windows.ExitThread(); };
             window.Show();
+        }
+
+        /// <summary>更新完成：打開新的 exe，再關掉所有視窗。</summary>
+        public static void Restart()
+        {
+            using (Process.Start(Application.ExecutablePath, Updater.Restarted)) { }
+            foreach (var form in new List<Form>(Application.OpenForms.Cast<Form>())) form.Close();
         }
 
         static void ActivateExisting()
