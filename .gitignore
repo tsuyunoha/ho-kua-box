@@ -1,0 +1,13 @@
+release/
+build/
+dist/
+bin/
+obj/
+data/
+*.log
+.env
+__pycache__/
+.venv/
+node_modules/
+# 個人資料（標籤、觀看紀錄、設定、封面）
+UserData/

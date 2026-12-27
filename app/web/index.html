@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>媒體庫</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="browse">
+    <div id="tabs" role="tablist" hidden></div>
+    <header id="bar">
+      <div class="side">
+        <button id="back" class="icon" title="返回上一層 (Esc)">←</button>
+        <button id="place" title="回到最上層"></button>
+        <button id="place-menu" title="選擇媒體庫" aria-label="選擇媒體庫" aria-haspopup="menu">▾</button>
+        <div id="crumbs"></div>
+        <span id="status" role="status"></span>
+      </div>
+      <div id="search-box">
+        <input id="search" type="search" placeholder="搜尋媒體庫" aria-label="搜尋媒體庫" spellcheck="false" autocomplete="off">
+        <div id="search-panel" hidden>
+          <button id="go-history" class="link">◷ 觀看紀錄</button>
+          <input id="tag-search" type="search" placeholder="搜尋標籤" aria-label="搜尋標籤" spellcheck="false" autocomplete="off">
+          <div id="search-tags"></div>
+          <p id="search-hint">長按標籤可以改名，按 × 刪除。</p>
+        </div>
+      </div>
+      <div id="actions" hidden>
+        <b id="selected-count"></b>
+        <button id="move">移動到…</button>
+        <button id="tag-add">加入標籤</button>
+        <button id="tag-remove">移除標籤</button>
+        <button id="delete">刪除</button>
+        <button id="select-done" title="結束選取 (Esc)" aria-label="結束選取 (Esc)">✕</button>
+        <button id="set-cover" hidden></button>
+      </div>
+      <div class="side end-side">
+        <button id="help" class="icon" aria-label="鍵盤快捷鍵說明">⌨</button>
+        <button id="settings-button" class="icon" title="設定" aria-label="設定"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9.97 4.68L10.24 1.75L13.76 1.75L14.03 4.68L15.75 5.39L18.00 3.51L20.49 6.00L18.61 8.25L19.32 9.97L22.25 10.24L22.25 13.76L19.32 14.03L18.61 15.75L20.49 18.00L18.00 20.49L15.75 18.61L14.03 19.32L13.76 22.25L10.24 22.25L9.97 19.32L8.25 18.61L6.00 20.49L3.51 18.00L5.39 15.75L4.68 14.03L1.75 13.76L1.75 10.24L4.68 9.97L5.39 8.25L3.51 6.00L6.00 3.51L8.25 5.39zM12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 0 0 0-6.8z"/></svg></button>
+        <button id="full" class="icon full-screen" title="全螢幕 (F11)" aria-label="全螢幕 (F11)"><svg class="glyph enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6v2H5v4zM15 3h6v6h-2V5h-4zM3 15h2v4h4v2H3zM19 15h2v6h-6v-2h4z"/></svg><svg class="glyph leave" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h2v6H3V7h4zM15 3h2v4h4v2h-6zM3 15h6v6H7v-4H3zM15 15h6v2h-4v4h-2z"/></svg></button>
+      </div>
+    </header>
+    <div id="scroll" tabindex="-1">
+      <div id="grid"></div>
+      <div id="empty" hidden></div>
+    </div>
+  </main>
+
+  <section id="reader" hidden>
+    <div id="pages" tabindex="-1"></div>
+    <div id="tools">
+      <div class="side">
+        <button id="r-back" title="返回 (Esc)">←</button>
+        <div id="r-title"><b></b><span></span></div>
+      </div>
+      <div class="side turn">
+        <button id="r-prev">上一話</button>
+        <select id="r-page" aria-label="頁數"></select>
+        <button id="r-next">下一話</button>
+      </div>
+      <div class="side end-side">
+        <button id="r-list" class="icon" title="漫畫清單 (Tab)" aria-label="漫畫清單 (Tab)"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5v7H3zM10 4h5v7h-5zM17 4h4v7h-4zM3 13h5v7H3zM10 13h5v7h-5zM17 13h4v7h-4z"/></svg></button>
+        <button id="r-settings-button" class="icon" title="設定" aria-label="設定"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9.97 4.68L10.24 1.75L13.76 1.75L14.03 4.68L15.75 5.39L18.00 3.51L20.49 6.00L18.61 8.25L19.32 9.97L22.25 10.24L22.25 13.76L19.32 14.03L18.61 15.75L20.49 18.00L18.00 20.49L15.75 18.61L14.03 19.32L13.76 22.25L10.24 22.25L9.97 19.32L8.25 18.61L6.00 20.49L3.51 18.00L5.39 15.75L4.68 14.03L1.75 13.76L1.75 10.24L4.68 9.97L5.39 8.25L3.51 6.00L6.00 3.51L8.25 5.39zM12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 0 0 0-6.8z"/></svg></button>
+        <button id="r-full" class="icon full-screen" title="全螢幕 (F11)" aria-label="全螢幕 (F11)"><svg class="glyph enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6v2H5v4zM15 3h6v6h-2V5h-4zM3 15h2v4h4v2H3zM19 15h2v6h-6v-2h4z"/></svg><svg class="glyph leave" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h2v6H3V7h4zM15 3h2v4h4v2h-6zM3 15h6v6H7v-4H3zM15 15h6v2h-4v4h-2z"/></svg></button>
+      </div>
+    </div>
+    <div id="prompt" hidden></div>
+    <div id="shelf">
+      <div id="shelf-head">
+        <button id="shelf-up" class="icon" title="上一層資料夾" aria-label="上一層資料夾">←</button>
+        <b id="shelf-name"></b>
+        <button id="shelf-settings-button" class="icon" title="清單的設定" aria-label="清單的設定"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9.97 4.68L10.24 1.75L13.76 1.75L14.03 4.68L15.75 5.39L18.00 3.51L20.49 6.00L18.61 8.25L19.32 9.97L22.25 10.24L22.25 13.76L19.32 14.03L18.61 15.75L20.49 18.00L18.00 20.49L15.75 18.61L14.03 19.32L13.76 22.25L10.24 22.25L9.97 19.32L8.25 18.61L6.00 20.49L3.51 18.00L5.39 15.75L4.68 14.03L1.75 13.76L1.75 10.24L4.68 9.97L5.39 8.25L3.51 6.00L6.00 3.51L8.25 5.39zM12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 0 0 0-6.8z"/></svg></button>
+        <button id="shelf-close" class="icon" title="收起清單 (Tab)" aria-label="收起清單 (Tab)">✕</button>
+      </div>
+      <div id="shelf-grid"></div>
+    </div>
+  </section>
+
+  <section id="player" hidden>
+    <video id="video" tabindex="-1"></video>
+    <div id="sound" hidden><img alt="" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.8v9.6a3.6 3.6 0 1 0 2 3.2V8.6l7-1.7v5.5a3.6 3.6 0 1 0 2 3.2V2.2z"/></svg></div>
+    <div id="broken" hidden>
+      <b>這部影片無法在這裡播放</b>
+      <p id="v-reason"></p>
+      <div id="v-hevc" hidden><button class="primary" id="v-install">安裝免費版</button><button id="v-paid">免費版不能裝？開啟付費版</button></div>
+      <div><button id="v-chrome" hidden>用 Chrome 開啟</button><button id="v-external">用電腦的播放器開啟</button></div>
+    </div>
+    <div id="top">
+      <button id="v-back" title="返回 (Esc)" aria-label="返回 (Esc)"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <b id="v-title"></b>
+    </div>
+    <div id="controls">
+      <input type="range" id="v-seek" min="0" max="0" step="any" value="0" aria-label="播放位置">
+      <div>
+        <button id="v-prev" title="上一部 (P 或 Ctrl+←)" aria-label="上一部 (P 或 Ctrl+←)"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.2v11.6a.9.9 0 0 1-1.4.75L9 12.75a.9.9 0 0 1 0-1.5l8.6-5.8a.9.9 0 0 1 1.4.75zM5 5.5h2a.5.5 0 0 1 .5.5v12a.5.5 0 0 1-.5.5H5z"/></svg></button>
+        <button id="v-play"><svg class="glyph play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.9v14.2a1 1 0 0 0 1.55.83l10.7-7.1a1 1 0 0 0 0-1.66L8.55 4.07A1 1 0 0 0 7 4.9z"/></svg><svg class="glyph pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg></button>
+        <button id="v-next" title="下一部 (N 或 Ctrl+→)" aria-label="下一部 (N 或 Ctrl+→)"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.2v11.6a.9.9 0 0 0 1.4.75l8.6-5.8a.9.9 0 0 0 0-1.5l-8.6-5.8A.9.9 0 0 0 5 6.2zM19 5.5h-2a.5.5 0 0 0-.5.5v12a.5.5 0 0 0 .5.5h2z"/></svg></button>
+        <span id="v-time"></span>
+        <i></i>
+        <button id="v-cover" title="用這個畫面當封面 (C)"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l5-4 3.5 2.5L16 12l5 4.5"/></svg><span>用這個畫面當封面</span><small>[C]</small></button>
+        <div id="v-sound">
+          <button id="v-mute"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M11 5.5 7 9H4.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1H7l4 3.5z"/><path class="low" d="M14.5 9.2a4 4 0 0 1 0 5.6"/><path class="high" d="M17.3 6.6a7.7 7.7 0 0 1 0 10.8"/><path class="off" d="M15.5 9.7l4.6 4.6M20.1 9.7l-4.6 4.6"/></svg></button>
+          <input type="range" id="v-volume" min="0" max="1" step="0.01" aria-label="音量">
+        </div>
+        <button id="v-speed" title="播放速度" aria-label="播放速度">x1</button>
+        <button id="v-full" class="full-screen" title="全螢幕 (Enter 或 F11)" aria-label="全螢幕 (Enter 或 F11)"><svg class="glyph enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6v2H5v4zM15 3h6v6h-2V5h-4zM3 15h2v4h4v2H3zM19 15h2v6h-6v-2h4z"/></svg><svg class="glyph leave" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h2v6H3V7h4zM15 3h2v4h4v2h-6zM3 15h6v6H7v-4H3zM15 15h6v2h-4v4h-2z"/></svg></button>
+      </div>
+    </div>
+    <div id="playlist">
+      <div id="list-head"><b>影片清單</b><button id="v-list-resolution" title="在清單上顯示畫質" aria-label="在清單上顯示畫質">畫質</button><button id="v-pin" title="固定清單，一直顯示" aria-label="固定清單，一直顯示"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M9 3.5h6l-.8 6 3.3 3.2v1.8h-11v-1.8l3.3-3.2z"/><path d="M12 14.5v6"/></svg></button></div>
+      <div id="list-items"></div>
+      <div id="list-frame" hidden></div>
+    </div>
+  </section>
+
+  <div id="menu" popover>
+    <div id="roots"></div>
+    <button id="add-root" class="link">＋ 加入資料夾</button>
+  </div>
+  <div id="speeds" popover></div>
+  <div id="item-menu" popover></div>
+  <div id="settings" popover>
+    <div class="column">
+      <section>
+        <h3>語言</h3>
+        <div id="languages"></div>
+      </section>
+      <section>
+        <h3>字體大小</h3>
+        <div class="line"><input id="set-size" type="range" min="70" max="160" step="10" aria-label="字體大小"><output id="set-size-value"></output></div>
+      </section>
+      <section>
+        <h3>影片封面上顯示</h3>
+        <div class="pair"><label class="switch">畫質<input id="set-resolution" type="checkbox"></label><label class="switch">檔案大小<input id="set-file-size" type="checkbox"></label></div>
+      </section>
+      <section>
+        <h3>字體</h3>
+        <div id="fonts"></div>
+        <div id="own-fonts"></div>
+        <button id="import-font">＋ 匯入字體</button>
+      </section>
+    </div>
+    <div class="column">
+      <section>
+        <h3>每一行的數量</h3>
+        <div class="line"><span>漫畫</span><input id="set-columns" type="range" min="1" max="12" step="1" aria-label="漫畫"><button id="columns-auto">自動</button><output id="set-columns-value"></output></div>
+        <div class="line"><span>影片</span><input id="set-video-columns" type="range" min="1" max="12" step="1" aria-label="影片"><button id="video-columns-auto">自動</button><output id="set-video-columns-value"></output></div>
+      </section>
+      <section>
+        <h3>卡片大小</h3>
+        <div class="line"><span>漫畫</span><input id="set-card" type="range" min="100" max="400" step="12.5" aria-label="漫畫"><button id="card-auto">自動</button><output id="set-card-value"></output></div>
+        <div class="line"><span>影片</span><input id="set-video-card" type="range" min="120" max="480" step="15" aria-label="影片"><button id="video-card-auto">自動</button><output id="set-video-card-value"></output></div>
+      </section>
+      <section>
+        <h3>主題</h3>
+        <div id="themes"></div>
+      </section>
+      <section>
+        <h3>資料備份</h3>
+        <div class="line"><button id="export">匯出備份</button><button id="import">匯入備份</button><button id="open-data">打開資料夾</button></div>
+        <p>包含標籤、觀看紀錄、設定和自己選的封面，不包含漫畫和影片檔案。每天第一次打開程式時也會自動備份一次（不含封面）。</p>
+      </section>
+    </div>
+    <footer><span id="version"></span><button id="set-reset">恢復預設</button></footer>
+  </div>
+  <div id="r-settings" popover>
+    <label class="switch">滑鼠滾輪翻頁<input id="r-wheel" type="checkbox"></label>
+    <label class="switch">單頁<input id="r-single" type="checkbox"></label>
+    <label class="switch">從上次看到的地方繼續<input id="r-resume" type="checkbox"></label>
+    <div class="slide"><span>寬度</span><input id="r-width" type="range" step="1" aria-label="寬度"><div class="mid"><button id="r-fill-width">左右滿版</button><button id="r-fill-height">上下滿版</button></div><output id="r-width-value"></output></div>
+    <div class="slide" id="r-position-box"><span>垂直位置</span><input id="r-position" type="range" min="-50" max="50" step="1" aria-label="垂直位置"><div class="mid"><button id="r-center">置中</button></div><output id="r-position-value"></output></div>
+  </div>
+  <div id="shelf-settings" popover>
+    <div class="slide"><span>總寬度</span><input id="shelf-width" type="range" min="15" max="60" step="1" aria-label="總寬度"><div class="mid"><button id="shelf-width-auto">預設</button></div><output id="shelf-width-value"></output></div>
+    <div class="slide"><span>每一行的數量</span><input id="shelf-columns" type="range" min="1" max="12" step="1" aria-label="每一行的數量"><div class="mid"><button id="shelf-columns-auto">自動</button></div><output id="shelf-columns-value"></output></div>
+    <div class="slide"><span>卡片大小</span><input id="shelf-card" type="range" min="56" max="224" step="7" aria-label="卡片大小"><div class="mid"><button id="shelf-card-auto">自動</button></div><output id="shelf-card-value"></output></div>
+  </div>
+  <div id="tag-menu" popover>
+    <h3></h3>
+    <div class="row" id="tag-new"><input id="tag-name" placeholder="新標籤名稱" aria-label="新標籤名稱" maxlength="30" spellcheck="false" autocomplete="off"><button id="tag-create">新增</button></div>
+    <div id="tag-list"></div>
+    <p id="tag-hint"></p>
+  </div>
+  <div id="help-tip" hidden></div>
+  <dialog id="help-dialog" aria-label="鍵盤快捷鍵"><div><button id="help-close" aria-label="關閉">✕</button><h2>鍵盤快捷鍵</h2></div></dialog>
+  <dialog id="move-dialog">
+    <form method="dialog">
+      <h3></h3>
+      <input id="move-filter" type="search" placeholder="輸入名稱找資料夾" aria-label="找資料夾" spellcheck="false">
+      <div id="move-list" role="radiogroup" aria-label="目的地"></div>
+      <div class="row"><input id="new-name" placeholder="新資料夾名稱" aria-label="新資料夾名稱" spellcheck="false"><button id="new-folder" type="button">新增資料夾</button></div>
+      <p id="move-note"></p>
+      <div class="row end-row"><button value="cancel">取消</button><button id="move-ok" type="button" class="primary">移動到這裡</button></div>
+    </form>
+  </dialog>
+  <dialog id="folder-dialog">
+    <form method="dialog"><h3>新增資料夾</h3><input id="folder-name" maxlength="200" spellcheck="false" autocomplete="off" aria-label="資料夾名稱" placeholder="資料夾名稱"><p></p><div class="row end-row"><button value="cancel">取消</button><button type="button" id="folder-ok" class="primary">新增</button></div></form>
+  </dialog>
+  <dialog id="ask-dialog">
+    <form method="dialog"><h3></h3><p></p><div class="row end-row"><button value="cancel">取消</button><button value="ok" class="primary"></button></div></form>
+  </dialog>
+  <div id="window-bar">
+    <span>媒體庫</span>
+    <button id="window-minimize" title="最小化" aria-label="最小化"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+    <button id="window-restore" title="離開全螢幕 (F11)" aria-label="離開全螢幕 (F11)"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V5h10v10h-2M5 9h10v10H5z"/></svg></button>
+    <button id="window-close" title="關閉程式" aria-label="關閉程式"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+  </div>
+  <div id="toast" role="status" hidden><span></span><button hidden></button></div>
+  <script src="lang.js"></script>
+  <script src="lang/en.js"></script>
+  <script src="lang/ja.js"></script>
+  <script src="lang/ko.js"></script>
+  <script src="host.js"></script>
+  <script src="covers.js"></script>
+  <script src="tags.js"></script>
+  <script src="library.js"></script>
+  <script src="organize.js"></script>
+  <script src="shelf.js"></script>
+  <script src="reader.js"></script>
+  <script src="player.js"></script>
+  <script src="settings.js"></script>
+  <script src="tabs.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

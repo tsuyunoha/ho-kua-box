@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- 版本號只寫在這裡，程式畫面會自動讀取 -->
+    <Version>2.8.2</Version>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.8 是 Windows 10 / 11 內建的，使用者不需另外安裝 -->
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>MediaLibraryViewer</RootNamespace>
+    <AssemblyName>media-library-viewer</AssemblyName>
+    <AssemblyTitle>媒體庫</AssemblyTitle>
+    <Product>媒體庫</Product>
+    <Company>tsuyunoha</Company>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DebugType>none</DebugType>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" GeneratePathProperty="true" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Windows.Forms" />
+    <Compile Remove="tests\**" />
+  </ItemGroup>
+  <!-- exe 放在專案最外層，其他元件放進 app 資料夾，讓使用者一眼就看到要執行哪個檔案 -->
+  <Target Name="Deploy" AfterTargets="Build">
+    <PropertyGroup><Root>$(MSBuildProjectDirectory)\..\</Root></PropertyGroup>
+    <Copy SourceFiles="$(OutDir)media-library-viewer.exe" DestinationFolder="$(Root)" />
+    <Copy SourceFiles="$(OutDir)media-library-viewer.exe.config;$(OutDir)Microsoft.Web.WebView2.Core.dll;$(OutDir)Microsoft.Web.WebView2.WinForms.dll;$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" DestinationFolder="$(Root)app" />
+    <Copy SourceFiles="$(PkgMicrosoft_Web_WebView2)\LICENSE.txt" DestinationFiles="$(Root)app\WebView2-LICENSE.txt" />
+  </Target>
+</Project>
