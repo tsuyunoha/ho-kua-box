@@ -40,7 +40,7 @@ namespace MediaLibraryViewer
         static void Main()
         {
             // 設定檔也在 app 裡，必須在使用任何視窗功能之前指定
-            AppDomain.CurrentDomain.SetData("APP_CONFIG_FILE", Path.Combine(AppDir, "media-library-viewer.exe.config"));
+            AppDomain.CurrentDomain.SetData("APP_CONFIG_FILE", Path.Combine(AppDir, "ho-kua-box.exe.config"));
             AppDomain.CurrentDomain.AssemblyResolve += LoadComponent;
             Native.UseSharpText();
             Run();

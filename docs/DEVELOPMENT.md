@@ -7,7 +7,7 @@
 - 內建標籤「漫畫」「影片」是算出來的，不存檔。資料夾的 `holds` 記著裡面有哪一種。
 - 只有影片的畫面用 16:9 卡片，有漫畫時用 3:4。兩種的數量和大小分開存（`columns`、`card`、`videoColumns`、`videoCard`）。
 - `OldApps.cs`：第一次啟動時複製兩個舊程式的資料（只讀，不更動），也負責轉換它們的備份檔。
-- 版本號只寫在 `src/media-library-viewer.csproj` 的 `<Version>`。
+- 版本號只寫在 `src/ho-kua-box.csproj` 的 `<Version>`。
 - 打包：安裝 [.NET SDK](https://dotnet.microsoft.com/download) 8 以上，執行 `src/build.bat`，會更新最外層的 exe 和 `app/` 的元件。最外層只放使用者要執行的 exe 和說明。
 - 自動出現新影片：監看資料夾變動，等安靜 0.7 秒再檢查；切回視窗時也會檢查一次。只重讀有變動的資料夾。
 - 畫面、圖片和影片由 `MediaServer` 傳送：只開放 127.0.0.1，網址帶有每次啟動都不同的亂數。影片依播放器要求的範圍分段送，不會整部讀進記憶體。

@@ -1,4 +1,4 @@
-# Media Library Viewer
+# Ho-Kua-Box
 
 [繁體中文](README.md) | [English](README.en.md)
 
@@ -6,7 +6,7 @@ Keep the comics and videos on your computer in one library with covers, search a
 
 ## Demo
 
-![Library](docs/demo.png)
+![Ho-Kua-Box](docs/demo.png)
 
 - Lists covers of comics and videos automatically; new files show up on their own
 - Comics open in the reader, videos open in the player
@@ -21,13 +21,13 @@ Keep the comics and videos on your computer in one library with covers, search a
 
 ## Download
 
-[Download Media Library Viewer](https://github.com/tsuyunoha/media-library-viewer/releases/download/v2.8.2/media-library-viewer-windows-x64.zip)
+[Download Ho-Kua-Box](https://github.com/tsuyunoha/ho-kua-box/releases/download/v2.9.0/ho-kua-box-windows-x64.zip)
 
 ## Installation
 
 1. Download and extract the ZIP file.
-2. Open the `media-library-viewer` folder.
-3. Run `media-library-viewer.exe`.
+2. Open the `ho-kua-box` folder.
+3. Run `ho-kua-box.exe`.
 
 The `app` folder holds the components the program needs; keep it next to the exe. To update, replace the old folder with the new one. Tags, history and covers are kept.
 

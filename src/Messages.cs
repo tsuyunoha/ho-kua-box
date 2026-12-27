@@ -19,13 +19,13 @@ namespace MediaLibraryViewer
             return system == "zh" ? "zh-Hant" : system == "ja" || system == "ko" ? system : "en";
         }
 
-        public static string Title => Pick("媒體庫", "Media Library", "メディアライブラリ", "미디어 라이브러리");
+        public static string Title => Pick("好看櫃", "Ho-Kua-Box", "Ho-Kua-Box", "Ho-Kua-Box");
 
         public static string Starting => Pick(
-            "正在啟動媒體庫…\n第一次會需要幾秒鐘",
-            "Starting Media Library…\nThe first start takes a few seconds",
-            "メディアライブラリを起動しています…\n初回は数秒かかります",
-            "미디어 라이브러리를 시작하는 중…\n처음에는 몇 초 정도 걸립니다");
+            "正在啟動好看櫃…\n第一次會需要幾秒鐘",
+            "Starting Ho-Kua-Box…\nThe first start takes a few seconds",
+            "Ho-Kua-Box を起動しています…\n初回は数秒かかります",
+            "Ho-Kua-Box를 시작하는 중…\n처음에는 몇 초 정도 걸립니다");
 
         public static string NoWebView2 => Pick(
             "這台電腦缺少 Windows 的 WebView2 元件（Windows 11 和更新過的 Windows 10 通常已內建）。\n\n要開啟微軟的下載頁面嗎？",

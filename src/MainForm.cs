@@ -203,7 +203,7 @@ namespace MediaLibraryViewer
         {
             using (var dialog = new SaveFileDialog
             {
-                Title = title, Filter = BackupFilter, FileName = "media-library-viewer-backup-" + DateTime.Now.ToString("yyyy-MM-dd") + ".json",
+                Title = title, Filter = BackupFilter, FileName = "ho-kua-box-backup-" + DateTime.Now.ToString("yyyy-MM-dd") + ".json",
                 InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
             })
             {

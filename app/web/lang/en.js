@@ -195,6 +195,7 @@ lang.words.en = {
   "頁數": "Page",
   "左右滿版": "Fit width",
   "上下滿版": "Fit height",
+  "好看櫃": "Ho-Kua-Box",
   "媒體庫": "Library",
   "正在檢查媒體庫… {0}%": "Checking the library… {0}%",
   "選擇資料夾": "Choose a folder",

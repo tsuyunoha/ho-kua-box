@@ -1,4 +1,4 @@
-# 媒體庫
+# Ho-Kua-Box 好看櫃
 
 [繁體中文](README.md) | [English](README.en.md)
 
@@ -6,7 +6,7 @@
 
 ## 功能展示
 
-![媒體庫](docs/demo.png)
+![好看櫃](docs/demo.png)
 
 - 自動列出漫畫和影片的封面，放進新檔案會自己出現
 - 漫畫用閱讀頁打開，影片用播放頁打開
@@ -21,13 +21,13 @@
 
 ## 下載
 
-[下載媒體庫](https://github.com/tsuyunoha/media-library-viewer/releases/download/v2.8.2/media-library-viewer-windows-x64.zip)
+[下載好看櫃](https://github.com/tsuyunoha/ho-kua-box/releases/download/v2.9.0/ho-kua-box-windows-x64.zip)
 
 ## 安裝
 
 1. 下載並解壓縮 ZIP 檔案。
-2. 開啟 `media-library-viewer` 資料夾。
-3. 執行 `media-library-viewer.exe`。
+2. 開啟 `ho-kua-box` 資料夾。
+3. 執行 `ho-kua-box.exe`。
 
 `app` 資料夾是程式需要的元件，請和 exe 放在一起。更新時，用新版的資料夾取代舊的就好，標籤、紀錄和封面會保留。
 
