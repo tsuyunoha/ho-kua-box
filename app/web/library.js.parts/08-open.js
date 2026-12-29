@@ -41,8 +41,8 @@
   async function removeRoot(root) {
     data.settings.roots = data.settings.roots.filter(r => r !== root);
     toast(tr('已從清單移除，檔案還在原本的位置'));
+    await host.call('closeLibrary', { root });
     if (root === current?.root) {
-      await host.call('closeLibrary');
       current = null;
       delete data.settings.lastRoot;
       save('settings');

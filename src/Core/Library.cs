@@ -1,17 +1,15 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 
 namespace HoKuaBox
 {
-    /// <summary>一個媒體庫資料夾：掃描、監看變動、產生目錄樹。這裡只讀取，移動和刪除在 FileMover。</summary>
-    public sealed class Library : IDisposable
+    /// <summary>一個媒體庫資料夾：掃描、監看變動、讀取檔案。目錄樹在 LibraryTree，快取在 LibraryCache，移動和刪除在 FileMover。</summary>
+    public sealed partial class Library : IDisposable
     {
         sealed class Video { public string Name, Key; public long Size; }
 
@@ -58,6 +56,9 @@ namespace HoKuaBox
         public volatile Dictionary<string, object> Tree;
         public volatile bool Scanning = true;
         public volatile bool Missing;
+
+        /// <summary>資料夾還在，而且一有變動就會知道，所以不用重新檢查。</summary>
+        public bool Watching => watcher != null && !Missing;
 
         /// <summary>第一次建立時的進度：完成比例（0 到 1）。</summary>
         public Action<Library, double> Progress;
@@ -255,63 +256,6 @@ namespace HoKuaBox
             return dir;
         }
 
-        // 節點的欄位：n 名稱、p 相對路徑、c 是漫畫、g 頁數、m 是影片、s 影片的檔案大小、v 封面取自哪個檔案、t 封面代號、k 子項目（有 k 的是資料夾）、e 裡面沒有漫畫也沒有影片
-        Dictionary<string, object> Build(string rel, string name, int depth)
-        {
-            if (depth > MaxDepth || !dirs.TryGetValue(rel, out var dir)) return null;
-            var folders = new List<object>();
-            var comics = new List<object>();
-            var hasItems = false;
-            foreach (var sub in dir.Subs)
-            {
-                var child = Build(Join(rel, sub), sub, depth + 1);
-                if (child == null) continue;
-                hasItems |= !child.ContainsKey("e");
-                (child.ContainsKey("k") ? folders : comics).Add(child);
-            }
-
-            if (dir.IsComic)
-            {
-                var self = new Dictionary<string, object>
-                {
-                    ["n"] = name, ["p"] = rel, ["c"] = 1, ["g"] = dir.Images,
-                    ["v"] = Join(rel, dir.Cover),
-                    ["t"] = Id + "/" + Hash(name + "/" + dir.Cover + "|" + dir.Stamp)
-                };
-                // 最上層資料夾一定要當成目錄，不然沒有地方可以列出來
-                if (!hasItems && dir.Videos.Count == 0 && rel != "") return self;
-                comics.Insert(0, self);
-                hasItems = true;
-            }
-
-            folders.AddRange(comics);
-            foreach (var video in dir.Videos)
-            {
-                hasItems = true;
-                var path = Join(rel, video.Name);
-                folders.Add(new Dictionary<string, object>
-                    { ["n"] = Path.GetFileNameWithoutExtension(video.Name), ["p"] = path, ["m"] = 1, ["v"] = path, ["t"] = Id + "/" + video.Key, ["s"] = video.Size });
-            }
-            var node = Folder(name, rel, folders);
-            if (!hasItems) node["e"] = 1;
-            return node;
-        }
-
-        static Dictionary<string, object> Folder(string name, string rel, List<object> children)
-        {
-            var node = new Dictionary<string, object> { ["n"] = name, ["p"] = rel, ["k"] = children };
-            var first = children.Cast<Dictionary<string, object>>().FirstOrDefault(c => c.ContainsKey("t"));
-            if (first != null)
-            {
-                node["v"] = first["v"];
-                node["t"] = first["t"];
-            }
-            return node;
-        }
-
-        /// <summary>可以當移動目的地的資料夾：除了漫畫本身以外的都可以，包含空的。</summary>
-        public List<string> Folders() => dirs.Where(d => d.Key != "" && (d.Value.Images == 0 || d.Value.Videos.Count > 0)).Select(d => d.Key).ToList();
-
         /// <summary>某一話的所有頁面檔名，依檔名順序。</summary>
         public List<string> Pages(string rel)
         {
@@ -343,50 +287,6 @@ namespace HoKuaBox
         public static bool IsVideo(string name) => VideoExts.Contains(Path.GetExtension(name)) || IsSound(name);
 
         static bool IsSound(string name) => SoundExts.Contains(Path.GetExtension(name));
-
-        // ---------- 快取：下次開啟時先顯示上次的書庫，再於背景檢查 ----------
-
-        void LoadCache()
-        {
-            try
-            {
-                var file = File.Exists(cacheFile) ? cacheFile : oldCacheFile;
-                if (!File.Exists(file)) return;
-                if (file == oldCacheFile) dirty.Add("*"); // 先顯示舊的，再把每個資料夾重新看一次
-                var data = Json.Read(File.ReadAllText(file, Encoding.UTF8));
-                foreach (var pair in data)
-                {
-                    var a = ((IEnumerable)pair.Value).Cast<object>().ToArray();
-                    dirs[pair.Key] = new Dir
-                    {
-                        Modified = long.Parse((string)a[0]), Images = Convert.ToInt32(a[1]), Cover = (string)a[2],
-                        Stamp = long.Parse((string)a[3]), Subs = ((IEnumerable)a[4]).Cast<string>().ToList(),
-                        Videos = ((IEnumerable)a[5]).Cast<object[]>().Select(v => new Video { Name = (string)v[0], Key = (string)v[1], Size = v.Length > 2 ? Convert.ToInt64(v[2]) : 0 }).ToList()
-                    };
-                }
-                Tree = Build("", RootName(), 0);
-                if (Tree != null) lastTree = Json.Write(Tree);
-            }
-            catch
-            {
-                dirs = new Dictionary<string, Dir>(StringComparer.OrdinalIgnoreCase);
-                Tree = null;
-            }
-        }
-
-        void SaveCache()
-        {
-            try
-            {
-                var data = dirs.ToDictionary(p => p.Key, p => (object)new object[]
-                    { p.Value.Modified.ToString(), p.Value.Images, p.Value.Cover, p.Value.Stamp.ToString(), p.Value.Subs,
-                      p.Value.Videos.Select(v => new object[] { v.Name, v.Key, v.Size }).ToArray() });
-                Store.WriteAtomic(cacheFile, Json.Write(data), false);
-                File.Delete(oldCacheFile);
-            }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
-        }
 
         // ---------- 工具 ----------
 
@@ -423,53 +323,6 @@ namespace HoKuaBox
             disposed = true;
             timer.Dispose();
             try { watcher?.Dispose(); } catch { }
-        }
-    }
-
-    /// <summary>和 Windows 檔案總管相同的排序，例如 2 排在 10 前面。</summary>
-    public sealed class NaturalOrder : IComparer<string>
-    {
-        public static readonly NaturalOrder Instance = new NaturalOrder();
-        static readonly bool Windows = Environment.OSVersion.Platform == PlatformID.Win32NT;
-
-        [DllImport("shlwapi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
-        static extern int StrCmpLogicalW(string a, string b);
-
-        public int Compare(string a, string b)
-        {
-            var result = Windows ? StrCmpLogicalW(a, b) : Portable(a, b);
-            return result != 0 ? result : string.CompareOrdinal(a, b);
-        }
-
-        static int Portable(string a, string b)
-        {
-            int i = 0, j = 0;
-            while (i < a.Length && j < b.Length)
-            {
-                if (IsDigit(a[i]) && IsDigit(b[j]))
-                {
-                    var x = Number(a, ref i);
-                    var y = Number(b, ref j);
-                    if (x.Length != y.Length) return x.Length - y.Length;
-                    var c = string.CompareOrdinal(x, y);
-                    if (c != 0) return c;
-                }
-                else
-                {
-                    var c = char.ToLowerInvariant(a[i++]).CompareTo(char.ToLowerInvariant(b[j++]));
-                    if (c != 0) return c;
-                }
-            }
-            return (a.Length - i) - (b.Length - j);
-        }
-
-        static bool IsDigit(char c) => c >= '0' && c <= '9';
-
-        static string Number(string s, ref int i)
-        {
-            var start = i;
-            while (i < s.Length && IsDigit(s[i])) i++;
-            return s.Substring(start, i - start).TrimStart('0');
         }
     }
 }

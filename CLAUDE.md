@@ -4,7 +4,8 @@
 - 先看下面的表，只讀相關的檔案，不要掃描整個專案。找不到時先用關鍵字搜尋。
 - `app/web/X.parts/` 裡的小檔依檔名順序接成 `X`（`Api.cs` 的 `Joined`）。`index.html` 仍然寫 `X`。
 - 同一組小檔是同一個閉包：變數和函式互相看得到，開頭和結尾分別在第一個和最後一個檔案。新增小檔用兩位數編號排順序。
-- 如果某個 `.parts` 資料夾不存在，代表還沒執行 `split.py`，看原本的單一檔案。
+- `README.md`、`README.en.md` 是給使用者看的，改程式不用讀；操作方式有變動時才更新。
+- `Library`、`Api`、`MainForm` 各拆成幾個檔案（`partial`），是同一個類別，欄位互相看得到。
 - 改完功能、加檔案時，順手更新這張表。開發細節在 `docs/DEVELOPMENT.md`。
 
 ## app/web
@@ -37,11 +38,16 @@
 ## src
 | 要改什麼 | 檔案 |
 |---|---|
-| 畫面呼叫的功能、網址對應檔案 | Core/Api.cs |
-| 掃描、分辨漫畫和影片 | Core/Library.cs |
+| 畫面呼叫的功能、開啟和切換媒體庫、備份 | Core/Api.cs |
+| 網址對應檔案、封面存檔、匯入的字體 | Core/ApiFiles.cs |
+| 掃描、監看變動、分辨漫畫和影片 | Core/Library.cs |
+| 目錄樹 / 掃描結果的快取 / 檔名排序 | Core/LibraryTree.cs、LibraryCache.cs、NaturalOrder.cs |
 | 傳送畫面和影片 | Core/MediaServer.cs |
 | 存檔 / 資料位置 / 移動刪除 | Core/Store.cs、DataFolder.cs、FileMover.cs |
 | 更新 / 舊程式資料 / 影片格式 | Core/Updater.cs、OldApps.cs、VideoFormat.cs |
-| 視窗、全螢幕、系統功能、啟動 | MainForm.cs、Fullscreen.cs、Native.cs、Program.cs |
+| 視窗、和畫面傳訊息、選檔案 | MainForm.cs |
+| 視窗位置和大小、拖出分頁 | MainForm.Window.cs |
+| 全螢幕 / 系統功能 / 啟動 | Fullscreen.cs、Native.cs、Program.cs |
+| 測試（檔案很長，先搜尋再讀） | tests/ |
 
 打包：`src/build.bat`。版本號在 `src/HoKuaBox.csproj`。
