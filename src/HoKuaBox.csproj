@@ -12,7 +12,7 @@
     <AssemblyTitle>Ho-Kua-Box 好看櫃</AssemblyTitle>
     <Product>Ho-Kua-Box 好看櫃</Product>
     <Company>tsuyunoha</Company>
-    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationIcon>..\ho-kua-box.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
