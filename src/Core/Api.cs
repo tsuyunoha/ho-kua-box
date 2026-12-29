@@ -273,6 +273,24 @@ namespace HoKuaBox
 
         // ---------- 畫面要讀的檔案 ----------
 
+        static readonly object joining = new object();
+
+        /// <summary>拆開的畫面檔案：有「檔名.parts」資料夾時，依檔名順序接成一個檔案送出。</summary>
+        static string Joined(string file)
+        {
+            var dir = file + ".parts";
+            if (!Directory.Exists(dir)) return file;
+            lock (joining)
+            {
+                var bytes = Directory.GetFiles(dir).OrderBy(f => f, StringComparer.Ordinal).SelectMany(File.ReadAllBytes).ToArray();
+                var folder = Path.Combine(Path.GetTempPath(), "HoKuaBox-web");
+                var target = Path.Combine(folder, Path.GetFileName(file));
+                Directory.CreateDirectory(folder);
+                if (!File.Exists(target) || !File.ReadAllBytes(target).SequenceEqual(bytes)) File.WriteAllBytes(target, bytes);
+                return target;
+            }
+        }
+
         /// <summary>
         /// 只允許五種：web/檔名（畫面）、font/檔名（匯入的字體）、cover/媒體庫代號/封面代號.jpg、image/媒體庫代號/相對路徑、video/媒體庫代號/相對路徑。其他回傳 null。
         /// </summary>
@@ -282,7 +300,7 @@ namespace HoKuaBox
             if (i < 0) return null;
             var kind = path.Substring(0, i);
             var rest = path.Substring(i + 1);
-            if (kind == "web") return WebFile.IsMatch(rest) ? Path.Combine(webDir, rest.Replace('/', Path.DirectorySeparatorChar)) : null;
+            if (kind == "web") return WebFile.IsMatch(rest) ? Joined(Path.Combine(webDir, rest.Replace('/', Path.DirectorySeparatorChar))) : null;
             if (kind == "font") return FontFile(rest);
             if (kind == "cover")
             {

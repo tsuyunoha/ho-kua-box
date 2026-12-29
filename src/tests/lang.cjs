@@ -2,7 +2,8 @@
 const fs = require('fs'), path = require('path');
 const web = path.join(__dirname, '../../app/web'), core = path.join(__dirname, '../Core');
 const read = (dir, ext) => fs.readdirSync(dir).filter(f => f.endsWith(ext)).map(f => fs.readFileSync(path.join(dir, f), 'utf8'));
-const js = read(web, '.js').join('\n'), html = fs.readFileSync(path.join(web, 'index.html'), 'utf8').replace(/<!--.*?-->/gs, ''), han = /[\u3400-\u9fff]/;
+const parts = fs.readdirSync(web).filter(f => f.endsWith('.js.parts')).map(f => read(path.join(web, f), '.js').join(''));
+const js = read(web, '.js').concat(parts).join('\n'), html = fs.readFileSync(path.join(web, 'index.html'), 'utf8').replace(/<!--.*?-->/gs, ''), han = /[\u3400-\u9fff]/;
 const used = new Set();
 const unescape = s => new Function('return "' + s.replace(/\\'/g, "'").replace(/"/g, '\\"').replace(/\\\\"/g, '\\"') + '"')();
 for (const line of js.split('\n')) for (const m of line.replace(/^\s*(\/\/|\/\*).*|\s\/\/ .*$/g, '').matchAll(/'((?:[^'\\]|\\.)*)'/g)) if (han.test(m[1])) used.add(unescape(m[1]));

@@ -1,0 +1,40 @@
+:root, [data-theme=night] {
+  color-scheme: dark;
+  --bg: #232624; --panel: #2c302d; --raise: #3a403b; --hover: #48514a; --line: #454b46;
+  --text: #cfcdc4; --dim: #a5a79e; --accent: #a3c4aa; --fill: #4b6954; --fill-hover: #5a7c64; --on-fill: #f0f4ee;
+  --tag: #33443a; --tag-hover: #40564a; --tag-text: #b9d6bf; --focus: #8fe3a6; --kind: #574628; --kind-hover: #6a5631; --kind-text: #f0d8a4; --switch: #59615a; --page: #181a18;
+}
+[data-theme=sea] {
+  color-scheme: dark;
+  --bg: #161d27; --panel: #1e2734; --raise: #2a3546; --hover: #374559; --line: #344154;
+  --text: #d9e1ea; --dim: #94a3b5; --accent: #86b7dc; --fill: #86b7dc; --fill-hover: #a1c9e8; --on-fill: #0f1b27;
+  --tag: #243c50; --tag-hover: #2f4d66; --tag-text: #b4d6ef; --focus: #5cc0ff; --kind: #4b3f63; --kind-hover: #5b4d78; --kind-text: #dfd0f7; --switch: #4a5a70; --page: #0c1118;
+}
+[data-theme=paper] {
+  color-scheme: light;
+  --bg: #f3ede2; --panel: #fbf7ef; --raise: #e6dccb; --hover: #dacdb8; --line: #d8ccb8;
+  --text: #40382e; --dim: #6f6555; --accent: #a3622a; --fill: #a3622a; --fill-hover: #b57136; --on-fill: #fffaf2;
+  --tag: #ecd9bd; --tag-hover: #e2c9a4; --tag-text: #704318; --focus: #c65a08; --kind: #c9dbe2; --kind-hover: #b5ccd5; --kind-text: #264b5a; --switch: #b3a792; --page: #e6decf;
+}
+[data-theme=celadon] {
+  color-scheme: light;
+  --bg: #ebf0ed; --panel: #f7faf8; --raise: #d9e3dd; --hover: #c9d7cf; --line: #c6d3cb;
+  --text: #2f3b35; --dim: #5b6a62; --accent: #3f7a60; --fill: #3f7a60; --fill-hover: #4d8c70; --on-fill: #f6fbf8;
+  --tag: #cfe3d8; --tag-hover: #bdd7c9; --tag-text: #245441; --focus: #0a8f5b; --kind: #f0dcb6; --kind-hover: #e6cd9d; --kind-text: #694a14; --switch: #9db0a5; --page: #dce5df;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+:lang(ja) body { --system: "Yu Gothic UI", "Meiryo UI"; }
+:lang(ko) body { --system: "Malgun Gothic"; }
+body { --system: "Microsoft JhengHei UI"; display: flex; background: var(--bg); color: var(--text); font: .9375rem/1.5 var(--font, "Segoe UI"), "Segoe UI", var(--system), "Microsoft JhengHei UI", "Noto Sans CJK TC", sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+button { background: var(--raise); border: 1px solid transparent; border-radius: 6px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+button:hover { background: var(--hover); }
+button:disabled { opacity: .35; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#scroll:focus, #pages:focus { outline: none; }
+#bar :focus-visible { outline-offset: -2px; } /* 路徑太長時會裁切，框要畫在按鈕裡面 */
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-thumb { background: var(--hover); border: 3px solid var(--bg); border-radius: 8px; }
+
