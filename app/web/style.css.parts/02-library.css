@@ -1,0 +1,55 @@
+/* 書庫 */
+#browse { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+.side { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.end-side { justify-content: flex-end; }
+.icon { min-width: 38px; padding: 5px 9px; text-align: center; }
+.glyph { display: block; width: 1.25rem; height: 1.25rem; margin: .1rem auto; fill: currentColor; }
+.full-screen:not(.on) .leave, .full-screen.on .enter { display: none; }
+/* 分頁：兩個以上才顯示 */
+#tabs { display: flex; gap: 4px; padding: 6px 20px 0; overflow-x: auto; scrollbar-width: none; }
+#top #tabs { flex: 1 0 100%; min-width: 0; padding: 0; text-shadow: none; }
+#top .tab { background: rgb(20 22 24 / .6); }
+#top .tab.on, #top .tab:hover { background: var(--raise); }
+#tools #tabs { grid-column: 1 / -1; min-width: 0; margin: -4px 0 -6px; padding: 0; }
+.tab { flex: 0 1 220px; min-width: 90px; display: flex; border: 1px solid var(--line); border-radius: 8px; }
+.tab button { background: none; color: var(--dim); font-size: .8125rem; }
+.tab .go { flex: 1; min-width: 0; padding-right: 0; overflow: hidden; text-align: left; text-overflow: ellipsis; }
+.tab button + button { padding: 5px 9px; }
+.tab:hover, .tab.on { background: var(--raise); }
+.tab.on { border-color: var(--accent); }
+.tab.on .go, .tab button:hover { color: var(--text); }
+.tab.dragging { z-index: 1; opacity: .8; cursor: grabbing; }
+.tab :focus-visible { outline-offset: -2px; }
+/* 路徑的每一格都一樣：同樣的字、同樣的留白，指著時有底色 */
+#place, #crumbs button { padding: 5px 10px; font-weight: 600; font-size: 1.0625rem; background: none; overflow: hidden; text-overflow: ellipsis; }
+#place { max-width: 320px; }
+#bar #place-menu { flex: none; margin-left: -10px; padding: 5px 9px; font-size: 1.0625rem; background: none; color: var(--accent); }
+#place:hover, #bar #place-menu:hover, #bar #place-menu.on, #crumbs button:hover { background: var(--raise); }
+#crumbs { min-width: 0; display: flex; align-items: center; overflow: hidden; margin-left: -8px; }
+#crumbs:empty { display: none; }
+#crumbs button { min-width: 40px; }
+#crumbs button.here { flex-shrink: .3; }
+#crumbs span { flex: none; width: 8px; height: 18px; margin: 0 3px; background: var(--dim); clip-path: polygon(calc(100% - 1.8px) 0, 100% 0, 1.8px 100%, 0 100%); }
+#status { flex: none; color: var(--dim); font-size: .8125rem; white-space: nowrap; }
+#search-box { position: relative; width: min(360px, 36vw); }
+#search { width: 100%; padding: 5px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+#search-panel { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; right: 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: 0 12px 40px rgb(0 0 0 / .5); }
+#tag-search { width: 100%; margin-top: 8px; padding: 3px 10px; font-size: .8125rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+#search-hint { margin: 8px 6px 2px; font-size: .75rem; color: var(--dim); }
+#search-tags { display: flex; flex-wrap: wrap; gap: 6px; max-height: 50vh; overflow-y: auto; margin-top: 4px; padding: 6px 6px 4px; font-size: .8125rem; color: var(--dim); }
+#actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#actions button { color: #fff; font-weight: 600; }
+#move { background: #2b8257; }
+#move:hover:enabled { background: #36986a; }
+#tag-add { background: #bd6718; }
+#tag-add:hover:enabled { background: #d17a2a; }
+#tag-remove { background: #6b7280; }
+#tag-remove:hover:enabled { background: #838b9a; }
+#set-cover { background: #2f6db0; }
+#set-cover:hover:enabled { background: #3d80c8; }
+#delete { background: #c5303a; }
+#delete:hover:enabled { background: #dc4550; }
+#actions #select-done { min-width: 38px; padding: 5px 9px; background: var(--raise); color: var(--dim); }
+#actions #select-done:hover:enabled { background: var(--hover); color: var(--text); }
+

@@ -1,0 +1,16 @@
+/* 全螢幕時的標題列。出現時，下面的按鈕一起往下移，不會被蓋住 */
+#window-bar { position: fixed; z-index: 30; inset: 0 0 auto; height: 40px; display: flex; align-items: center; padding-left: 16px; background: var(--panel); border-bottom: 1px solid var(--line); box-shadow: 0 6px 20px rgb(0 0 0 / .35); font-size: .875rem; transform: translateY(-115%); visibility: hidden; transition: transform .2s ease-out, visibility .2s; }
+#window-bar span { flex: 1; }
+#window-bar button { height: 100%; width: 52px; padding: 0; display: grid; place-items: center; background: none; border-radius: 0; }
+#window-bar .stroke { width: 1.25rem; height: 1.25rem; }
+#window-bar button:hover { background: var(--hover); }
+#window-bar #window-close:hover { background: #c42b1c; color: #fff; }
+.window-bar #window-bar { transform: none; visibility: visible; }
+#browse { transition: translate .2s ease-out; }
+.window-bar :is(#browse, #reader:not(.clean) #tools, #top, #shelf, #playlist) { translate: 0 40px; }
+#toast { position: fixed; z-index: 20; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: 80vw; padding: 9px 18px; border-radius: 8px; background: var(--text); color: var(--bg); }
+#toast button { margin-left: 14px; padding: 2px 12px; background: var(--bg); color: var(--text); }
+#player:not([hidden]) ~ #toast { bottom: 118px; }
+/* 進入和離開全螢幕的時候 */
+.switching:not(.window-bar) * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { #tools, #top, #controls, #playlist, #list-frame, #shelf, #window-bar, #browse { transition: none; } }
