@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <!-- 版本號只寫在這裡，程式畫面會自動讀取 -->
-    <Version>3.0.0</Version>
+    <Version>3.0.1</Version>
     <OutputType>WinExe</OutputType>
     <!-- .NET Framework 4.8 是 Windows 10 / 11 內建的，使用者不需另外安裝 -->
     <TargetFramework>net48</TargetFramework>
