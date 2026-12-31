@@ -13,3 +13,5 @@ node_modules/
 UserData/
 # 更新時的暫存檔
 .update/
+# 交接進度
+HANDOFF.md
