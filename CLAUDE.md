@@ -50,4 +50,4 @@
 | 全螢幕 / 系統功能 / 啟動 | Fullscreen.cs、Native.cs、Program.cs |
 | 測試（檔案很長，先搜尋再讀） | tests/ |
 
-打包：`src/build.bat`。版本號在 `src/HoKuaBox.csproj`。
+編譯：`src/build.bat`。打包給別人：`package.bat`（ZIP 在 `Release/`）。版本號在 `src/HoKuaBox.csproj`。
