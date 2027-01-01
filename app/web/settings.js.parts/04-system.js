@@ -3,9 +3,11 @@
   $('#settings').addEventListener('toggle', async e => {
     if (e.newState !== 'open') return;
     $('#set-tray').checked = !!data.settings.minimizeToTray;
+    $('#set-start-fullscreen').checked = !!data.settings.startFullscreen;
     try { $('#set-autostart').checked = await host.call('autoStart'); } catch (error) { toast(error.message); }
   });
   $('#set-tray').onchange = e => change({ minimizeToTray: e.target.checked });
+  $('#set-start-fullscreen').onchange = e => change({ startFullscreen: e.target.checked }); // 下次開啟時生效，在 main.js
   $('#set-autostart').onchange = async e => {
     const box = e.target;
     try { await host.call('setAutoStart', { on: box.checked }); }

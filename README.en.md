@@ -88,7 +88,8 @@ F11 is full screen and Esc goes back. While reading, move the mouse to the top t
 - Dragging the progress bar or pressing a number jumps to the nearest full frame, so 4K videos do not stall. The position can differ by a few seconds.
 - Middle-click a cover to open it in a new tab. Ctrl+Tab or Ctrl+1–9 switches tabs, Ctrl+W closes one. Drag a tab out to give it its own window.
 - Click the library name at the top to go to the top folder, or ▾ next to it to add folders and switch libraries.
-- ⚙ at the top right opens the settings. Items per row and card size are set separately for comics and videos.
+- ⚙ at the top right opens the settings. Items per row and card size are set separately for comics and videos. Drag an empty area of the settings panel to move it.
+- "Startup and shortcuts" in ⚙ adds the app to the Start menu or the desktop, and has switches for "Open in full screen", "Open when Windows starts" and "Minimize to the notification area" (all off by default). With the last two on, the app starts straight into the notification area; click its icon to open it.
 
 **Organizing files**
 

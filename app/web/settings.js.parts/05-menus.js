@@ -31,6 +31,23 @@
   attach($('#place-menu'), $('#menu'), () => $('#menu button').focus());
   $('#place').onclick = () => { if (library.root) library.go({ type: 'folder', path: '' }); };
 
+  // 設定框可以按住空白處拖移；下次打開時 place 會放回按鈕下方
+  const settingsBox = $('#settings');
+  settingsBox.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('button, input, label')) return;
+    if (e.target === settingsBox && (e.offsetX >= settingsBox.clientWidth || e.offsetY >= settingsBox.clientHeight)) return; // 捲軸
+    e.preventDefault(); // 拖的時候不要選到文字
+    const from = settingsBox.getBoundingClientRect(), dx = e.clientX - from.left, dy = e.clientY - from.top;
+    const move = m => {
+      settingsBox.style.left = Math.max(0, Math.min(m.clientX - dx, innerWidth - from.width)) + 'px';
+      settingsBox.style.top = Math.max(0, Math.min(m.clientY - dy, innerHeight - from.height)) + 'px';
+      settingsBox.style.right = 'auto';
+    };
+    settingsBox.setPointerCapture(e.pointerId);
+    settingsBox.addEventListener('pointermove', move);
+    settingsBox.addEventListener('lostpointercapture', () => settingsBox.removeEventListener('pointermove', move), { once: true });
+  });
+
   function menuKey(e) {
     const open = $(':popover-open');
     if (['settings', 'r-settings', 'shelf-settings'].includes(open?.id)) return stepIn(open, e);

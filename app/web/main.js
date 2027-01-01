@@ -114,5 +114,6 @@ host.on('fonts', ({ fonts }) => settings.setOwn(fonts));
   if (saved.tab && await tabs.start(saved.tab)) return;
   if (data.settings.lastRoot) await library.openLibrary(data.settings.lastRoot);
   else library.render();
+  if (data.settings.startFullscreen) fullscreen.set(true, 'library');
   if (saved.imported) toast(tr('已經把漫畫閱讀器和影片庫的標籤、紀錄和設定接過來了'));
 })();
