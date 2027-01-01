@@ -45,7 +45,7 @@ namespace HoKuaBox
             AppDomain.CurrentDomain.SetData("APP_CONFIG_FILE", Path.Combine(AppDir, "HoKuaBox.exe.config"));
             AppDomain.CurrentDomain.AssemblyResolve += LoadComponent;
             Native.UseSharpText();
-            Run(Array.IndexOf(args, Updater.Restarted) >= 0);
+            Run(Array.IndexOf(args, Updater.Restarted) >= 0, Array.IndexOf(args, Shell.StartupArg) >= 0);
         }
 
         static readonly Dictionary<string, Assembly> loaded = new Dictionary<string, Assembly>();
@@ -65,7 +65,7 @@ namespace HoKuaBox
 
         // 和 Main 分開，這樣開始執行時才會去找 WebView2 元件
         [MethodImpl(MethodImplOptions.NoInlining)]
-        static void Run(bool updated)
+        static void Run(bool updated, bool startup)
         {
             if (!File.Exists(Path.Combine(AppDir, "web", "index.html")))
             {
@@ -83,7 +83,7 @@ namespace HoKuaBox
                 if (!first && updated)
                     try { first = mutex.WaitOne(20000); }
                     catch (AbandonedMutexException) { first = true; }
-                if (!first) { ActivateExisting(); return; }
+                if (!first) { if (!startup) ActivateExisting(); return; }
                 if (Directory.Exists(Api.UserData(OldDataDir)) && Mutex.TryOpenExisting("media-library-viewer-single-instance", out var old))
                 {
                     old.Dispose();
@@ -95,8 +95,13 @@ namespace HoKuaBox
                     DataDir = DataFolder.Prepare(AppDomain.CurrentDomain.BaseDirectory, OldDataDir,
                         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ho-kua-box"));
                     Updater.Clean(AppDomain.CurrentDomain.BaseDirectory);
-                    Open(new MainForm());
-                    Application.Run(windows);
+                    using (var signal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignal))
+                    {
+                        Open(new MainForm(startHidden: startup && MainForm.TrayEnabled));
+                        Shell.RefreshAutoStart();
+                        ListenForShow(signal);
+                        Application.Run(windows);
+                    }
                 }
                 catch (Exception e) { ShowError(e); }
                 GC.KeepAlive(mutex);
@@ -106,23 +111,41 @@ namespace HoKuaBox
         // 分頁可以拖出去變成獨立的視窗，全部關閉後程式才結束
         static readonly ApplicationContext windows = new ApplicationContext();
         static int count;
+        static readonly List<MainForm> forms = new List<MainForm>(); // 包含縮到右下角、看不到的
 
-        public static void Open(Form window)
+        public static void Open(MainForm window)
         {
             count++;
-            window.FormClosed += (s, e) => { if (--count > 0) return; Updater.Stop = true; windows.ExitThread(); };
+            forms.Add(window);
+            window.FormClosed += (s, e) => { forms.Remove(window); if (--count > 0) return; Updater.Stop = true; windows.ExitThread(); };
             window.Show();
+        }
+
+        // 再次打開程式時，由新的那一個通知這裡把視窗叫出來（縮到右下角時抓不到視窗代碼）
+        const string ShowSignal = "ho-kua-box-show";
+
+        static void ListenForShow(EventWaitHandle signal)
+        {
+            var ui = SynchronizationContext.Current;
+            ThreadPool.RegisterWaitForSingleObject(signal,
+                (s, timedOut) => ui.Post(_ => { foreach (var form in forms.ToArray()) form.Reveal(); }, null), null, -1, false);
         }
 
         /// <summary>更新完成：打開新的 exe，再關掉所有視窗。</summary>
         public static void Restart()
         {
             using (Process.Start(Application.ExecutablePath, Updater.Restarted)) { }
-            foreach (var form in new List<Form>(Application.OpenForms.Cast<Form>())) form.Close();
+            foreach (var form in forms.ToArray()) form.Close();
         }
 
         static void ActivateExisting()
         {
+            Native.AllowSetForegroundWindow(-1);
+            if (EventWaitHandle.TryOpenExisting(ShowSignal, out var signal))
+            {
+                using (signal) signal.Set();
+                return;
+            }
             var me = Process.GetCurrentProcess();
             foreach (var p in Process.GetProcessesByName(me.ProcessName))
             {

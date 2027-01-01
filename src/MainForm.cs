@@ -26,7 +26,9 @@ namespace HoKuaBox
         // 第一次執行時 WebView2 要準備幾秒，先告訴使用者程式有在動
         readonly Label starting = new Label
         {
-            Dock = DockStyle.Fill, Text = Messages.Starting, TextAlign = ContentAlignment.MiddleCenter,
+            Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
+            // 「第一次」那一行只在還沒有 WebView2 的資料時顯示
+            Text = Directory.Exists(Path.Combine(Api.CacheDir(Program.DataDir), "webview")) ? Messages.Starting.Split('\n')[0] : Messages.Starting,
             ForeColor = Color.FromArgb(150, 147, 140), Font = new Font("Microsoft JhengHei UI", 13)
         };
         readonly Api api;
@@ -47,8 +49,9 @@ namespace HoKuaBox
 
         /// <param name="tab">從其他視窗拖出來的分頁；一般啟動時是 null。</param>
         /// <param name="size">從其他視窗拖出來時，用那個視窗的大小。</param>
-        public MainForm(object tab = null, Size size = default)
+        public MainForm(object tab = null, Size size = default, bool startHidden = false)
         {
+            this.startHidden = startHidden;
             fullscreen = new Fullscreen(this);
             Text = Messages.Title;
             BackColor = StartColor;
@@ -73,6 +76,13 @@ namespace HoKuaBox
             // 全螢幕時畫面自己的標題列。先回答畫面再關閉
             api.Add("closeWindow", _ => { BeginInvoke(new Action(Close)); return null; });
             api.Add("minimizeWindow", _ => { WindowState = FormWindowState.Minimized; return null; });
+            api.Add("autoStart", _ => Shell.AutoStart);
+            api.Add("setAutoStart", a => { Shell.AutoStart = (bool)a["on"]; return null; });
+            api.Add("addShortcut", a =>
+            {
+                Shell.CreateShortcut((bool)a["desktop"] ? Environment.SpecialFolder.DesktopDirectory : Environment.SpecialFolder.Programs);
+                return null;
+            });
             api.Add("pickFolder", a => Native.PickFolder(this, (string)a["title"]));
             api.Add("exportBackup", a => ExportBackup((string)a["title"]));
             api.Add("importBackup", a => ImportBackup((string)a["title"]));
@@ -102,7 +112,7 @@ namespace HoKuaBox
             api.Add("reveal", a => { using (Process.Start("explorer.exe", "/select,\"" + Api.ItemPath(a) + "\"")) return null; });
             api.SystemResolution = Native.VideoResolution;
             api.Recycle = paths => RecycleBin.Send(window, paths);
-            Load += async (s, e) => await StartView();
+            Load += async (s, e) => { shown = true; await StartView(); };
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -260,12 +270,13 @@ namespace HoKuaBox
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            SaveWindow();
+            if (shown) SaveWindow();
             base.OnFormClosing(e);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            tray?.Dispose();
             api.Dispose();
             base.OnFormClosed(e);
         }

@@ -98,7 +98,7 @@
 
     if (current.missing) return { cards: [], empty: [tr('找不到這個資料夾'), `${current.root}\n${tr('如果放在外接硬碟，請接上後再切回這個視窗。')}`] };
     if (!node) return { cards: [], empty: [tr('正在建立媒體庫…'), el('div', {}, el('progress', { value: current.progress?.value || 0, max: 1 }),
-      el('div', { className: 'detail', textContent: progressText() }), tr('第一次要讀過每個資料夾，之後打開就不用再等。'))] };
+      el('div', { className: 'detail', textContent: progressText() }), fresh.has(current.root) ? tr('第一次要讀過每個資料夾，之後打開就不用再等。') : '')] };
     return {
       cards: node.k.map(child => nodeCard(child)),
       status: tr('{0} 個項目', node.k.length),

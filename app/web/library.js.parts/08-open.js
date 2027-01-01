@@ -22,6 +22,7 @@
     }
     catch (e) { toast(tr('無法開啟資料夾：') + e.message); return null; }
   }
+  const fresh = new Set(); // 這次才加進清單的媒體庫，掃描時才說「第一次」
   // 換成剛打開的媒體庫
   function adopt() {
     if (coming) {
@@ -33,7 +34,7 @@
     }
     if (!current) return;
     const roots = data.settings.roots ||= [];
-    if (!roots.includes(current.root)) roots.push(current.root);
+    if (!roots.includes(current.root)) { roots.push(current.root); fresh.add(current.root); }
     data.settings.lastRoot = current.root;
     save('settings');
   }

@@ -21,6 +21,8 @@ namespace HoKuaBox
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
+            if (WindowState != FormWindowState.Minimized) lastState = WindowState;
+            else if (shown && TrayEnabled) BeginInvoke(new Action(() => { if (WindowState == FormWindowState.Minimized) HideToTray(); }));
             if (fullscreen?.On == true && IsHandleCreated) BeginInvoke(new Action(fullscreen.Check));
         }
 
@@ -75,7 +77,7 @@ namespace HoKuaBox
                 Store.WriteAtomic(windowFile, Json.Write(new Dictionary<string, object>
                 {
                     ["x"] = b.X, ["y"] = b.Y, ["w"] = b.Width, ["h"] = b.Height,
-                    ["max"] = WindowState == FormWindowState.Maximized
+                    ["max"] = (WindowState == FormWindowState.Minimized ? lastState : WindowState) == FormWindowState.Maximized
                 }), false);
             }
             catch (IOException) { }

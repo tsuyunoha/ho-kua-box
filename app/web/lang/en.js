@@ -286,4 +286,12 @@ lang.words.en = {
   "程式的資料夾不能寫入，請到 GitHub 下載新版再覆蓋": "The app folder is read-only. Download the new version from GitHub and copy it over",
   "下載的檔案不完整，請再試一次": "The download is incomplete. Try again",
   "下載中斷，請再試一次": "The download was interrupted. Try again",
+  "開機與捷徑": "Startup and shortcuts",
+  "加到開始畫面": "Add to Start",
+  "新增桌面捷徑": "Desktop shortcut",
+  "開機後自動開啟": "Open when Windows starts",
+  "最小化時縮到右下角": "Minimize to the notification area",
+  "無法設定：": "Could not set this up: ",
+  "已加到開始功能表，要固定到開始畫面請在那裡按右鍵": "Added to the Start menu. Right-click it there to pin it to Start",
+  "已新增桌面捷徑": "Desktop shortcut added",
 };

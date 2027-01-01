@@ -57,6 +57,7 @@
 #own-fonts button:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #import-font { width: 100%; margin-top: 6px; border: 1px dashed var(--line); background: none; }
 #import-font:hover { background: var(--raise); }
+#startup .switch { display: flex; align-items: center; min-height: 34px; margin-top: 4px; font-size: .875rem; }
 #themes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #themes button { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
 #themes button.picked { outline: 2px solid var(--accent); outline-offset: 1px; }

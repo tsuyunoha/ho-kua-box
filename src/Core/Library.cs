@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace HoKuaBox
 {
@@ -29,6 +30,8 @@ namespace HoKuaBox
         const int PosterLimit = 5;
 
         const int MaxDepth = 16;
+        // 同一層的子資料夾同時讀，資料夾多、網路磁碟時比較快
+        static readonly ParallelOptions Readers = new ParallelOptions { MaxDegreeOfParallelism = 8 };
         static readonly HashSet<string> ImageExts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             { ".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif" };
         static readonly HashSet<string> VideoExts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -171,7 +174,8 @@ namespace HoKuaBox
 
                 var next = new Dictionary<string, Dir>(StringComparer.OrdinalIgnoreCase);
                 FoldersSeen = ComicsSeen = VideosSeen = SoundsSeen = 0;
-                Visit("", 0, marks, next, 0, 1);
+                var rootDir = Load("", marks);
+                if (rootDir != null) Visit("", rootDir, 0, marks, next, 0, 1);
                 if (disposed) return;
 
                 dirs = next;
@@ -194,22 +198,27 @@ namespace HoKuaBox
             finally { Monitor.Exit(scanLock); }
         }
 
-        void Visit(string rel, int depth, HashSet<string> marks, Dictionary<string, Dir> next, double from, double to)
+        /// <summary>讀一個資料夾；沒有變動就沿用上次的。讀不到是 null。會在多個執行緒同時呼叫，只能讀不能改共用的資料。</summary>
+        Dir Load(string rel, HashSet<string> marks)
         {
-            if (disposed || depth > MaxDepth) return;
+            if (disposed) return null;
             var full = FullPath(rel);
-            Dir dir;
             try
             {
                 var modified = Directory.GetLastWriteTimeUtc(full).Ticks;
-                if (!dirs.TryGetValue(rel, out dir) || dir.Modified != modified || marks.Contains(rel) || marks.Contains("*")
+                if (!dirs.TryGetValue(rel, out var dir) || dir.Modified != modified || marks.Contains(rel) || marks.Contains("*")
                     // 程式沒開的時候影片可能被換過，資料夾的時間不會變，所以第一次要重新看
                     || !checkedVideos && dir.Videos.Count > 0)
                     dir = Read(full, modified);
+                return dir;
             }
-            catch (IOException) { return; }
-            catch (UnauthorizedAccessException) { return; }
+            catch (IOException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
+        }
 
+        void Visit(string rel, Dir dir, int depth, HashSet<string> marks, Dictionary<string, Dir> next, double from, double to)
+        {
+            if (disposed) return;
             next[rel] = dir;
             FoldersSeen++;
             if (dir.IsComic) ComicsSeen++;
@@ -218,8 +227,11 @@ namespace HoKuaBox
             VideosSeen += dir.Videos.Count - sounds;
             // 事先不知道總共有多少，所以把這一層的進度平均分給每個子資料夾
             var step = dir.Subs.Count == 0 ? 0 : (to - from) / dir.Subs.Count;
-            for (var i = 0; i < dir.Subs.Count; i++)
-                Visit(Join(rel, dir.Subs[i]), depth + 1, marks, next, from + step * i, from + step * (i + 1));
+            var children = new Dir[depth < MaxDepth ? dir.Subs.Count : 0];
+            Parallel.For(0, children.Length, Readers, i => children[i] = Load(Join(rel, dir.Subs[i]), marks));
+            for (var i = 0; i < children.Length; i++)
+                if (children[i] != null)
+                    Visit(Join(rel, dir.Subs[i]), children[i], depth + 1, marks, next, from + step * i, from + step * (i + 1));
             Report(to);
         }
 

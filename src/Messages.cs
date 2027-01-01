@@ -27,6 +27,10 @@ namespace HoKuaBox
             "Ho-Kua-Box を起動しています…\n初回は数秒かかります",
             "Ho-Kua-Box를 시작하는 중…\n처음에는 몇 초 정도 걸립니다");
 
+        public static string TrayOpen => Pick("打開好看櫃", "Open Ho-Kua-Box", "Ho-Kua-Box を開く", "Ho-Kua-Box 열기");
+
+        public static string TrayExit => Pick("結束", "Exit", "終了", "종료");
+
         public static string NoWebView2 => Pick(
             "這台電腦缺少 Windows 的 WebView2 元件（Windows 11 和更新過的 Windows 10 通常已內建）。\n\n要開啟微軟的下載頁面嗎？",
             "This computer is missing the WebView2 component (usually included in Windows 11 and up-to-date Windows 10).\n\nOpen the Microsoft download page?",
